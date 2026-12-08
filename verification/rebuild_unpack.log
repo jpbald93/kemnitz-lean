@@ -1,0 +1,13 @@
+# lake build from a fresh unpack of the deposit zip, 2026-12-08
+# command: unzip Paper-Kemnitz-deposit.zip ; ln -s <mathlib packages> lean/.lake/packages ; lake build
+info: segre: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+info: mathlib: running post-update hooks
+Not running `lake exe cache get` yet, as the `lake` version does not match the toolchain version in the project.
+You should run `lake exe cache get` manually.
+✔ [1803/1807] Built Segre.Kemnitz (19s)
+✔ [1804/1807] Built Segre.KemnitzRankTwo (8.8s)
+✔ [1805/1807] Built Segre.KemnitzDavenport (11s)
+✔ [1806/1807] Built Segre (2.8s)
+Build completed successfully (1807 jobs).
+wall 0:49.41

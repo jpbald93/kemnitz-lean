@@ -1,0 +1,1 @@
+python3 build_house_paper.py PAPER.md --date "8 December 2026" --tree lean --out paper.tex

@@ -1,0 +1,247 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\DeclareUnicodeCharacter{03B9}{\ensuremath{\iota}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\zs}[2]{(#1\,|\,#2)}
+\newcommand{\s}{\mathsf{s}}
+
+\lstdefinelanguage{lean}{
+  morekeywords={theorem,lemma,def,structure,where,variable,namespace,end,open,import,noncomputable,fun,by,have,obtain,let,in,Prop,Type},
+  sensitive=true, morecomment=[l]{--}, morestring=[b]"}
+\lstset{language=lean,basicstyle=\ttfamily\footnotesize,breaklines=true,keywordstyle=\bfseries,commentstyle=\itshape\color{gray},
+  columns=fullflexible,keepspaces=true,frame=single,xleftmargin=1em,framexleftmargin=0.6em,
+  literate={≠}{{$\neq$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {∈}{{$\in$}}1 {∑}{{$\sum$}}1
+    {∏}{{$\prod$}}1 {≤}{{$\le$}}1 {∧}{{$\wedge$}}1 {ι}{{$\iota$}}1 {η}{{$\eta$}}1 {ℕ}{{$\mathbb{N}$}}1 {ℤ}{{$\mathbb{Z}$}}1
+    {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1 {·}{{$\cdot$}}1 {∣}{{$\mid$}}1 {⊆}{{$\subseteq$}}1 {×}{{$\times$}}1 {•}{{$\bullet$}}1}
+
+\title[Kemnitz's conjecture in Lean]{Kemnitz's conjecture in Lean:\\ Reiher's theorem and the zero-sum constants $\mathsf D$, $\eta$ and $\s$\\ of the finite abelian groups of rank at most two}
+\author{Josh Bald}
+\date{5 December 2026. Draft v2.}
+
+\begin{document}
+\emergencystretch=3em
+\sloppy
+\begin{abstract}
+Kemnitz conjectured in 1983 that among any $4n-3$ lattice points in the plane there are $n$ whose centroid is a lattice point; the bound is optimal, and the conjecture was proved by Reiher in 2003--2007 with the Chevalley--Warning theorem and a sequence of double-counting congruences. We give a complete formal proof of Kemnitz's conjecture in Lean~4 with Mathlib, following Reiher's argument, together with the matching lower bound. Building on it, and on Mathlib's Erdős--Ginzburg--Ziv theorem, we formalise the values of the Davenport constant, of the constant $\eta$ and of the Erdős--Ginzburg--Ziv constant for every finite abelian group of rank at most two: for $1\le n\mid m$,
+$\mathsf D(\Z_n\oplus\Z_m)=n+m-1$, $\eta(\Z_n\oplus\Z_m)=2n+m-2$ and $\s(\Z_n\oplus\Z_m)=2n+2m-3$, with the extremal sequences. This is the whole of Theorem~5.8.3 of Geroldinger and Halter-Koch's monograph. On the way we formalise a signed counting form of the Chevalley--Warning theorem, the lemma of Alon and Dubiner that $3p$ points of $\F_p^2$ with zero sum contain $p$ with zero sum, and Gao's relation $\s(G)=\eta(G)+\exp(G)-1$ for these groups. Reiher's auxiliary variable is implemented by adjoining a dummy zero point, and one of his congruences, which he describes as analogous to another, comes directly from the residue class $-1$. The development has $1623$ lines, checks in about $20$ seconds and uses only the standard axioms. As far as we could determine, these are the first formal proofs of Kemnitz's conjecture and of the values of $\s$ and $\eta$ for groups of rank two, and the first of $\mathsf D$ for the groups of rank two that are not $p$-groups.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Erdős, Ginzburg and Ziv~\cite{EGZ61} proved in 1961 that among any $2n-1$ integers there are $n$ whose sum is divisible by $n$. Harborth~\cite{Har73} asked for the analogue in $\Z^d$, and Kemnitz~\cite{Kem83} conjectured that in the plane the answer is $4n-3$:
+
+\begin{theorem}[Kemnitz's conjecture; Reiher~\cite{Rei07}]\label{thm:kemnitz}
+Let $n\ge1$. Among any $4n-3$ lattice points $(a_1,b_1),\dots,(a_{4n-3},b_{4n-3})\in\Z^2$, repetitions allowed, there are $n$ whose coordinate sums are both divisible by $n$. The number $4n-3$ cannot be lowered.
+\end{theorem}
+
+The lower bound is the family consisting of the four corners of the unit square, each taken $n-1$ times; Kemnitz also observed that the set of $n$ satisfying the conjecture is closed under multiplication, so that it suffices to treat primes. Alon and Dubiner~\cite{AD93} proved a linear bound and the key lemma that we recall as Corollary~\ref{cor:ad}; Rónyai~\cite{Ron00} proved the bound $4p-2$ for primes; and Reiher~\cite{Rei07} proved the conjecture in a short paper by combining the Chevalley--Warning theorem with a sequence of counting congruences (see also~\cite{SC05} for another proof and~\cite{Gry22} for a variant of Reiher's argument).
+
+In the language of zero-sum theory~\cite{GG06,GHK06}, Theorem~\ref{thm:kemnitz} says that the Erdős--Ginzburg--Ziv constant of $\Z_n\oplus\Z_n$ is $\s(\Z_n\oplus\Z_n)=4n-3$. Here, for a finite abelian group $G$, $\s(G)$ is the least $\ell$ such that every sequence of $\ell$ elements of $G$ has a subsequence of length $\exp(G)$ with sum zero, $\eta(G)$ is the least $\ell$ such that every sequence of $\ell$ elements has a non-empty subsequence of length at most $\exp(G)$ with sum zero, and the Davenport constant $\mathsf D(G)$ is the least $\ell$ such that every sequence of $\ell$ elements has a non-empty subsequence with sum zero. Every finite abelian group of rank at most two is $\Z_n\oplus\Z_m$ with $1\le n\mid m$, and for these groups all three constants are known:
+
+\begin{theorem}[{see~\cite[Theorem~5.8.3]{GHK06}}]\label{thm:rank2}
+Let $1\le n\mid m$. Then $\mathsf D(\Z_n\oplus\Z_m)=n+m-1$, $\eta(\Z_n\oplus\Z_m)=2n+m-2$ and $\s(\Z_n\oplus\Z_m)=2n+2m-3$.
+\end{theorem}
+
+The value of $\mathsf D$ is due to Olson~\cite{Ols69} and van Emde Boas~\cite{vEB69}; the upper bound for $\s$ rests on Theorem~\ref{thm:kemnitz}. In this note we formalise both theorems in Lean~4~\cite{Lean4} with Mathlib~\cite{Mathlib}. The main formal statements are as follows; \texttt{davConst n m}, \texttt{etaConst n m} and \texttt{sConst n m} are defined as the infima of the admissible lengths, with an element of $\Z_n\oplus\Z_m$ represented by an integer pair.
+
+\begin{lstlisting}
+theorem Kemnitz.int_kemnitz {ι : Type*} {n : ℕ} {s : Finset ι} (a b : ι → ℤ)
+    (hs : 4 * n - 3 ≤ s.card) :
+    ∃ t ⊆ s, t.card = n ∧ (n : ℤ) ∣ ∑ i ∈ t, a i ∧ (n : ℤ) ∣ ∑ i ∈ t, b i
+theorem Kemnitz.kemnitzNumber_eq {n : ℕ} (hn : 1 ≤ n) : kemnitzNumber n = 4 * n - 3
+theorem Kemnitz.sConst_eq {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ∣ m) :
+    sConst n m = 2 * n + 2 * m - 3
+theorem Kemnitz.etaConst_eq {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ∣ m) :
+    etaConst n m = 2 * n + m - 2
+theorem Kemnitz.davConst_eq {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ∣ m) :
+    davConst n m = n + m - 1
+\end{lstlisting}
+
+We also give the forms with values in $(\Z/n)^2$ and in $\Z_n\oplus\Z_m$ (\texttt{zmod\_kemnitz}, \texttt{zmod\_rank\_two}), Reiher's formulation with a set of lattice points and an integral centroid (\texttt{lattice}), the constant $\eta(\Z_n\oplus\Z_n)=3n-2$ (\texttt{etaNumber\_eq}), and Gao's relation $\s(G)=\eta(G)+\exp(G)-1$ for rank two (\texttt{sConst\_eq\_etaConst\_add}). The case $n=1$ of Theorem~\ref{thm:rank2} gives back $\s(\Z_m)=2m-1$ and $\eta(\Z_m)=m$.
+
+\emph{Prior formalisations.} Mathlib contains the Erdős--Ginzburg--Ziv theorem, proved by Dillies from the Chevalley--Warning theorem, and we use it in Section~\ref{sec:rank2}; its multiplicativity argument is also the model for ours in Section~\ref{sec:all}. Lean Pool~\cite{LeanPool} contains Zakharov's formalisation of his asymptotic determination of $\s(\F_p^d)$ for fixed $d$ and large primes $p$~\cite{Zak20}, which does not cover Kemnitz's conjecture. Pop, Rad and Ţurcaş~\cite{PRT26} formalised Olson's theorem on the Davenport constant of $p$-groups and new Davenport constants of groups of rank three. The Isabelle Archive of Formal Proofs has the Chevalley--Warning theorem~\cite{AFPcw}. On 5 December 2026 we searched Mathlib, Lean Pool, the \texttt{formal-conjectures} repository, the file names of the \texttt{open-math-agents} repository, the Archive of Formal Proofs and the web, and found no formal proof of Kemnitz's conjecture or of the values of $\s$ and $\eta$ for groups of rank two; for $\mathsf D$ we found only the $p$-group case~\cite{PRT26}.
+
+\section{A signed form of the Chevalley--Warning theorem}\label{sec:cw}
+
+Fix a prime $p$ and a family $a\colon\iota\to\F_p^2$; sequences are indexed families, so repeated values are allowed throughout. For a finite set $X\subseteq\iota$ and $k\in\N$ write
+\[
+\zs{k}{X}=\#\Bigl\{I\subseteq X:\ |I|=k,\ \textstyle\sum_{i\in I}a_i=0\Bigr\},
+\qquad
+S_c(X)=\sum_{\substack{I\subseteq X,\ |I|\equiv c\ (p)\\ \sum_I a_i=0}}(-1)^{|I|}\in\F_p\quad(c\in\F_p).
+\]
+These are \texttt{zs a X k} and \texttt{sgn a X c} in the formalisation.
+
+\begin{proposition}[\texttt{sgn\_eq\_zero}]\label{prop:cw}
+If $|X|>3(p-1)$, then $S_c(X)=0$ for every $c\in\F_p$.
+\end{proposition}
+
+\begin{proof}
+Take variables $x_i$ ($i\in X$) and the polynomials $\sum_i x_i^{p-1}-c$, $\sum_i a_i'x_i^{p-1}$ and $\sum_i a_i''x_i^{p-1}$, where $a_i=(a_i',a_i'')$. Their degrees add up to $3(p-1)<|X|$, so by the Chevalley--Warning theorem (in Mathlib, \texttt{char\_dvd\_card\_solutions\_of\_fintype\_sum\_lt}) the number of common zeros is divisible by $p$. Since $x^{p-1}$ is $1$ or $0$ according as $x\ne0$ or $x=0$, a point $x$ is a common zero if and only if its support $I$ satisfies $|I|\equiv c$ and $\sum_Ia_i=0$, and exactly $(p-1)^{|I|}$ points have support $I$. Hence the number of common zeros is $\sum(p-1)^{|I|}$ over these $I$, and reducing modulo $p$ gives $S_c(X)$.
+\end{proof}
+
+Formally, the count of the points with support $I$ is a product over $X$ of the numbers of $x_i$ with $x_i\ne0\iff i\in I$, obtained with \texttt{Equiv.subtypePiEquivPi} (\texttt{card\_supp\_eq}), and the count of the common zeros is a sum over the fibres of the support map (\texttt{card\_solutions}). Grouping the subsets by size and enumerating the sizes $k<4p$ in a residue class (\texttt{sum\_range\_residue}) gives, for odd $p$ and $|X|<4p$,
+\begin{align}
+S_0(X)&=1-\zs{p}{X}+\zs{2p}{X}-\zs{3p}{X},\label{eq:S0}\\
+S_{-1}(X)&=\zs{p-1}{X}-\zs{2p-1}{X}+\zs{3p-1}{X}-\zs{4p-1}{X}\label{eq:S1}
+\end{align}
+(\texttt{sgn\_zero\_eq}, \texttt{sgn\_neg\_one\_eq}). Reiher also uses a system with one extra variable $y$ added to the first polynomial. We implement it by adjoining a point: let $X^+$ be $X$ together with a new index carrying the value $0\in\F_p^2$ (\texttt{ext0}, on \texttt{Option ι}). Splitting the subsets of $X^+$ according to whether they contain the new index gives
+\begin{equation}\label{eq:dummy}
+S_c(X^+)=S_c(X)-S_{c-1}(X)\qquad(\texttt{sgn\_ext0}),
+\end{equation}
+so Proposition~\ref{prop:cw} for $X^+$ gives $S_0(X)=S_{-1}(X)$ as soon as $|X|\ge3p-3$.
+
+\section{Reiher's argument}\label{sec:reiher}
+
+Let $p\ge3$ be prime. All congruences are in $\F_p$, and the names refer to Reiher's numbering~\cite{Rei07}.
+
+\begin{corollary}[Corollaries 2.2--2.4]\label{cor:24}
+\begin{enumerate}[label=(\alph*)]
+\item If $|J|=3p-3$, then $1-\zs{p-1}{J}-\zs{p}{J}+\zs{2p-1}{J}+\zs{2p}{J}\equiv0$. \hfill(\texttt{cor22})
+\item If $3p-2\le|J|\le3p-1$, then $1-\zs{p}{J}+\zs{2p}{J}\equiv0$; if moreover $\zs{p}{J}=0$, then $\zs{2p}{J}\equiv-1$. \hfill(\texttt{cor23}, \texttt{cor24})
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) is $S_0(J)=S_{-1}(J)$ written out with \eqref{eq:S0} and \eqref{eq:S1}; the terms with $k\ge3p-1$ vanish. (b) is $S_0(J)=0$ (Proposition~\ref{prop:cw}) with \eqref{eq:S0}.
+\end{proof}
+
+\begin{corollary}[Alon--Dubiner~\cite{AD93}; Corollary 2.5; \texttt{alon\_dubiner}]\label{cor:ad}
+If $|J|=3p$ and $\sum_Ja_i=0$, then $\zs{p}{J}>0$.
+\end{corollary}
+
+\begin{proof}
+Otherwise remove one element: the remaining $3p-1$ points still have no zero-sum $p$-subset, so by Corollary~\ref{cor:24}(b) they have a zero-sum $2p$-subset $T$, and $J\setminus T$ is a zero-sum $p$-subset of $J$.
+\end{proof}
+
+From now on $|X|=4p-3$, and we abbreviate $u=\zs{p-1}{X}$, $v=\zs{p}{X}$, $w=\zs{2p-1}{X}$, $z=\zs{2p}{X}$, $s=\zs{3p-1}{X}$, $t=\zs{3p}{X}$.
+
+\begin{corollary}[Corollaries 2.6 and 2.7]\label{cor:27}
+\begin{enumerate}[label=(\alph*)]
+\item $1-v+z-t\equiv0$ and $u-w+s\equiv0$. \hfill(\texttt{cor26})
+\item $3-2u-2v+w+z\equiv0$. \hfill(\texttt{cor27})
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) The first congruence is $S_0(X)=0$ and the second is $S_{-1}(X)=0$, both by Proposition~\ref{prop:cw} with \eqref{eq:S0}, \eqref{eq:S1} and $\zs{4p-1}{X}=0$. Reiher states the second congruence as analogous to the first; with the signed form it is simply the residue class $-1$.
+
+(b) Sum Corollary~\ref{cor:24}(a) over all $(3p-3)$-subsets of $X$. A fixed $m$-subset lies in $\binom{|X|-m}{r-m}$ subsets of size $r$ (\texttt{card\_supersets}), so
+\[
+\sum_{|I|=r}\zs{m}{I}=\tbinom{|X|-m}{r-m}\zs{m}{X}\qquad(\texttt{sum\_zs\_powersetCard}),
+\]
+and the sum equals $\binom{4p-3}{3p-3}-\binom{3p-2}{2p-2}u-\binom{3p-3}{2p-3}v+\binom{2p-2}{p-2}w+\binom{2p-3}{p-3}z$. One step of Lucas' theorem (Mathlib's \texttt{Choose.choose\_modEq\_choose\_mod\_mul\_choose\_div\_nat}) gives the coefficients $3,2,2,1,1$ modulo $p$; for instance $4p-3=3p+(p-3)$ and $3p-3=2p+(p-3)$, so $\binom{4p-3}{3p-3}\equiv\binom{p-3}{p-3}\binom32=3$.
+\end{proof}
+
+\begin{lemma}[Lemma 3.1; \texttt{lemma31}]\label{lem:31}
+If $v=0$, then $u\equiv s$.
+\end{lemma}
+
+\begin{proof}
+Count the pairs $(A,B)$ of disjoint subsets of $X$ with $|A|=p-1$, $|B|=p-2$, $\sum_Aa_i=0$ and $\sum_Ba_i=\sum_Xa_i$. For a fixed $A$, complementation in $X\setminus A$ (\texttt{card\_filter\_compl}) turns the admissible $B$ into the zero-sum $2p$-subsets of $X\setminus A$, a set of $3p-2$ points without zero-sum $p$-subsets; by Corollary~\ref{cor:24}(b) there are $\equiv-1$ of them, so the count is $\equiv-u$. For a fixed $B$, complementation in $X\setminus B$ turns the admissible $A$ into the zero-sum $2p$-subsets of $X\setminus B$, again $\equiv-1$ of them; and complementation in $X$ shows that the number of admissible $B$ is $s$. So the count is also $\equiv-s$.
+\end{proof}
+
+\begin{theorem}[Reiher; \texttt{reiher}]\label{thm:reiher}
+If $p\ge3$ is prime and $|X|=4p-3$, then $\zs{p}{X}>0$.
+\end{theorem}
+
+\begin{proof}
+Suppose $v=0$. Subtracting the first congruence of Corollary~\ref{cor:27}(a) from the sum of the second one, of Corollary~\ref{cor:27}(b) and of $u-s\equiv0$ (Lemma~\ref{lem:31}) gives $t+2\equiv0$, so $t\equiv-2\not\equiv0$; in Lean this is \texttt{linear\_combination -ha + hc + hb + hd}. So $X$ has a zero-sum $3p$-subset, which by Corollary~\ref{cor:ad} contains a zero-sum $p$-subset, contradicting $v=0$.
+\end{proof}
+
+\section{All moduli, the lattice form and the lower bound}\label{sec:all}
+
+For $p=2$ the statement follows from the box principle: among five points of $\F_2^2$ two coincide, and their sum is zero (\texttt{kemnitz\_two}). Together with Theorem~\ref{thm:reiher} this gives the case of a prime modulus in $(\Z/p)^2$ (\texttt{zmod\_prime}) and in $\Z^2$ (\texttt{int\_prime}). The general case is by induction on the prime factorisation (\texttt{Nat.prime\_composite\_induction}), as in Mathlib's proof of the Erdős--Ginzburg--Ziv theorem: from $4mn-3$ points one extracts $4m-3$ disjoint $n$-subsets whose sums are divisible by $n$ in both coordinates (after $k\le4m-4$ extractions at least $4n-3$ points remain), applies the theorem for $m$ to the quotients of their sums by $n$, and takes the union of the $m$ chosen subsets (\texttt{int\_kemnitz}).
+
+For the lower bound, let the index set be $\{0,1,2,3\}\times\{1,\dots,n-1\}$ and give $(j,\cdot)$ the $j$-th corner of the unit square (\texttt{cornerX}, \texttt{cornerY}). If $n$ of these points have both coordinate sums divisible by $n$, then each coordinate sum, being a number of points between $0$ and $n$, is $0$ or $n$; so either none or all of the chosen points have first coordinate $1$, and likewise for the second coordinate. Hence all chosen points are the same corner, of which there are only $n-1$ (\texttt{kemnitz\_sharp}). With an embedding of $\{1,\dots,m\}$ into the index set for $m\le4n-4$ this gives \texttt{kemnitzNumber\_eq}. The constant $\eta(\Z_n\oplus\Z_n)=3n-2$ follows in the usual way: adding $n-1$ copies of the origin to $3n-2$ points and applying Theorem~\ref{thm:kemnitz} gives a non-empty zero-sum subfamily of at most $n$ of the original points (\texttt{int\_eta}), and the points $(1,0),(0,1),(1,1)$, each taken $n-1$ times, show that $3n-2$ is optimal (\texttt{eta\_sharp}).
+
+\section{Groups of rank two}\label{sec:rank2}
+
+Let $1\le n$ and $m=nk$. An element of $\Z_n\oplus\Z_m$ is represented by an integer pair $(a,b)$, and a subfamily has sum zero if and only if $n\mid\sum a$ and $m\mid\sum b$.
+
+\emph{Upper bound for $\s$} (\texttt{int\_rank\_two}). Given $2n+2m-3$ points, extract $2k-1$ disjoint $n$-subsets whose sums are divisible by $n$ in both coordinates; this is possible by Theorem~\ref{thm:kemnitz}, since after $j\le2k-2$ extractions at least $2n+2nk-3-jn\ge4n-3$ points remain. Apply the Erdős--Ginzburg--Ziv theorem for the modulus $k$ (Mathlib's \texttt{Int.erdos\_ginzburg\_ziv}) to the quotients by $n$ of the second coordinate sums of the $2k-1$ blocks: $k$ of the blocks have quotient sum divisible by $k$, and their union has $nk=m$ points, first coordinate sum divisible by $n$ and second coordinate sum divisible by $nk$.
+
+\emph{Upper bound for $\eta$} (\texttt{int\_eta\_rank\_two}). Add $m-1$ copies of the origin to $2n+m-2$ points and apply the bound for $\s$: the $m$ chosen points cannot all be copies of the origin.
+
+\emph{Lower bounds} (\texttt{rank\_two\_sharp}, \texttt{eta\_rank\_two\_sharp}). For $\s$ take $(0,0)$ and $(0,1)$ each $m-1$ times and $(1,0)$ and $(1,1)$ each $n-1$ times, $2n+2m-4$ points in all; for $\eta$ omit the $(0,0)$'s, leaving $2n+m-3$ points. In both cases the first coordinate sum of a candidate subfamily lies in $[0,2n-2]$ and the second in $[0,m+n-2]$, so they are $0$ or $n$ and $0$ or $m$ respectively (as $n\le m$), and a short case analysis on the four fibre sizes rules out every case; in Lean the case analysis is a single call to \texttt{omega} after the fibre sizes and their bounds have been put in context. With an embedding of $\{1,\dots,L\}$ into the index set for $L$ below the bound, this gives \texttt{sConst\_eq} and \texttt{etaConst\_eq}, hence Theorem~\ref{thm:rank2} and Gao's relation $\s=\eta+m-1$ for these groups.
+
+\section{The Davenport constant of groups of rank two}\label{sec:D}
+
+The file \texttt{KemnitzDavenport.lean} completes~\cite[Theorem~5.8.3]{GHK06} with $\mathsf D(\Z_n\oplus\Z_m)=n+m-1$ (\texttt{davConst\_eq}). The proof is the usual one, with $\eta(\Z_n\oplus\Z_n)=3n-2$ from Section~\ref{sec:all} as the tool for extracting short zero-sum blocks.
+
+\emph{Prime case} (\texttt{dav\_prime}). Among $2p-1$ points of $\F_p^2$ the two polynomials $\sum_ia_i'x_i^{p-1}$ and $\sum_ia_i''x_i^{p-1}$ have degree sum $2p-2$, so by the Chevalley--Warning theorem their number of common zeros is divisible by $p$; the zero vector is one of them, so there is another, and its support is a non-empty zero-sum subfamily. This reuses the support lemmas of Section~\ref{sec:cw}.
+
+\emph{The square case} (\texttt{int\_dav\_sq}): $\mathsf D(\Z_n\oplus\Z_n)\le2n-1$, by induction on the prime factorisation. For $n=xy$, from $2xy-1$ points one extracts $2y-2$ disjoint blocks of at most $x$ points whose sums are divisible by $x$, using $\eta(\Z_x\oplus\Z_x)\le3x-2$ (after $j\le2y-3$ extractions at least $2xy-1-jx\ge3x-2$ points remain), then one more such block, of unrestricted length, by the inductive hypothesis for $x$ applied to the remaining $2x-1$ points. The inductive hypothesis for $y$, applied to the quotients by $x$ of the $2y-1$ block sums, selects a non-empty set of blocks whose union is a zero-sum subfamily modulo $xy$.
+
+\emph{The general case} (\texttt{int\_dav\_rank\_two}): $\mathsf D(\Z_n\oplus\Z_{nk})\le n+nk-1$. Extract $k-1$ short blocks as before (now $n+nk-1-jn\ge3n-2$ for $j\le k-2$), then one more block from the remaining $2n-1$ points by the square case, and apply $\mathsf D(\Z_k)=k$, the case $n=1$ of the bound for $\eta$, to the quotients by $n$ of the second coordinate sums of the $k$ blocks.
+
+\emph{Lower bound} (\texttt{dav\_sharp}). The points $(1,0)$, taken $n-1$ times, and $(0,1)$, taken $m-1$ times, have no non-empty zero-sum subfamily.
+
+With the values of $\eta$ and $\s$ this gives the relations $\eta=\mathsf D+n-1$ and $\s=\mathsf D+n+m-2$ for these groups (\texttt{etaConst\_eq\_davConst\_add}). For $p$-groups, $\mathsf D$ also follows from Olson's theorem, which Pop, Rad and Ţurcaş formalised~\cite{PRT26}; groups such as $\Z_6\oplus\Z_6$ are not covered by it.
+
+\section{The formalisation}
+
+\emph{Definitions.} The constants are defined as infima of admissible lengths, for instance
+\begin{lstlisting}
+noncomputable def sConst (n m : ℕ) : ℕ :=
+  sInf {L | ∀ a b : Fin L → ℤ, ∃ t : Finset (Fin L), t.card = m ∧
+    (n : ℤ) ∣ ∑ i ∈ t, a i ∧ (m : ℤ) ∣ ∑ i ∈ t, b i}
+\end{lstlisting}
+and \texttt{etaConst} replaces \texttt{t.card = m} by \texttt{t.Nonempty ∧ t.card ≤ m}. Since every sequence over $\Z_n\oplus\Z_m$ lifts to integer pairs, these are the usual constants. As an independent check of the definitions, an exhaustive search over multisets (a short Python program included in the archive) gives $\s$ and $\eta$ for $(n,m)\in\{(1,1),(1,2),(1,3),(1,4),(2,2),(2,4),(3,3),(2,6)\}$ and $\mathsf D$ for $(n,m)\in\{(1,1),(1,2),(1,5),(2,2),(2,4),(3,3),(2,6),(3,6),(4,4)\}$, in agreement with Theorem~\ref{thm:rank2}.
+
+\emph{Size and checking.} \texttt{Kemnitz.lean} has $993$ lines (signed Chevalley--Warning about $200$, Reiher's argument about $470$, the remaining moduli, the lower bounds and the constants about $320$) \texttt{KemnitzRankTwo.lean} has $297$ lines and \texttt{KemnitzDavenport.lean} has $333$ lines. The three files check in about $20$ seconds on a two-core cloud machine with Mathlib prebuilt, with no \texttt{sorry}, and \texttt{\#print axioms} reports \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for every theorem.
+
+\emph{What helped.} Mathlib's Chevalley--Warning theorem, its Lucas congruence and its Erdős--Ginzburg--Ziv theorem were used as they are, and the composite step of the Erdős--Ginzburg--Ziv proof could be adapted almost line by line, twice. Working with the signed sums $S_c$ instead of with the solution counts of individual systems made Reiher's Corollaries 2.2, 2.3 and 2.6 instances of one statement; the dummy point~\eqref{eq:dummy} replaced the extra variable without a second Chevalley--Warning computation; and \texttt{linear\_combination} closed every congruence once the counts had been cast to $\F_p$. The longest single proof is Lemma~\ref{lem:31} (about $70$ lines), mostly for the identifications of filtered sets of subsets under complementation.
+
+\emph{Further work.} Natural next steps are the inverse problems for $\eta$ and $\s$ in rank two~\cite{Sch11}, and the bounds of Alon and Dubiner for $\s(\Z_n^d)$~\cite{AD95}.
+
+\emph{AI assistance.} The literature search, the Lean code and a first draft of this text were produced with the assistance of Claude (Anthropic). All statements were checked by Lean; the author is responsible for the content.
+
+\medskip\noindent\textbf{Code.} The supplementary archive contains the three files, a file printing the main statements and their axioms, the brute-force check, and build instructions.
+
+\begin{thebibliography}{99}
+\bibitem{AD93} N. Alon, M. Dubiner, Zero-sum sets of prescribed size, in: \emph{Combinatorics, Paul Erdős is Eighty}, Vol.~1, Bolyai Soc. Math. Stud., Budapest, 1993, 33--50.
+\bibitem{AD95} N. Alon, M. Dubiner, A lattice point problem and additive number theory, \emph{Combinatorica} 15 (1995) 301--309.
+\bibitem{AFPcw} A. F. Ramos, D. B. Hulak, R. J. G. B. de Queiroz, The Chevalley--Warning theorem, \emph{Archive of Formal Proofs} (July 2026).
+\bibitem{EGZ61} P. Erdős, A. Ginzburg, A. Ziv, Theorem in the additive number theory, \emph{Bull. Res. Council Israel} 10F (1961) 41--43.
+\bibitem{GG06} W. Gao, A. Geroldinger, Zero-sum problems in finite abelian groups: a survey, \emph{Expo. Math.} 24 (2006) 337--369.
+\bibitem{GHK06} A. Geroldinger, F. Halter-Koch, \emph{Non-Unique Factorizations: Algebraic, Combinatorial and Analytic Theory}, Chapman \& Hall/CRC, 2006.
+\bibitem{Gry22} D. J. Grynkiewicz, A generalization of the Chevalley--Warning and Ax--Katz theorems with a view towards combinatorial number theory, arXiv:2208.12895 (2022).
+\bibitem{Har73} H. Harborth, Ein Extremalproblem für Gitterpunkte, \emph{J. Reine Angew. Math.} 262/263 (1973) 356--360.
+\bibitem{Kem83} A. Kemnitz, On a lattice point problem, \emph{Ars Combin.} 16-B (1983) 151--160.
+\bibitem{LeanPool} Lean Pool: an AI-maintained archive of formalized mathematics, arXiv:2609.25199 (2026); \url{https://github.com/Vilin97/lean-pool}.
+\bibitem{Lean4} L. de Moura, S. Ullrich, The Lean 4 theorem prover and programming language, in: \emph{CADE-28}, LNCS 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{CPP 2020}, ACM, 2020, 367--381.
+\bibitem{Ols69} J. E. Olson, A combinatorial problem on finite Abelian groups, II, \emph{J. Number Theory} 1 (1969) 195--199.
+\bibitem{PRT26} C. G. Pop, G. C. Rad, G. C. Ţurcaş, Integral zero-sum incidence identities and Davenport constants in rank three, arXiv:2611.20197 (2026).
+\bibitem{Rei07} C. Reiher, On Kemnitz' conjecture concerning lattice-points in the plane, \emph{Ramanujan J.} 13 (2007) 333--337; arXiv:1603.06161.
+\bibitem{Ron00} L. Rónyai, On a conjecture of Kemnitz, \emph{Combinatorica} 20 (2000) 569--573.
+\bibitem{SC05} S. Savchev, F. Chen, Kemnitz' conjecture revisited, \emph{Discrete Math.} 297 (2005) 196--201.
+\bibitem{Sch11} W. A. Schmid, Restricted inverse zero-sum problems in groups of rank two, arXiv:1007.0257 (2010).
+\bibitem{vEB69} P. van Emde Boas, A combinatorial problem on finite Abelian groups II, Report ZW-1969-007, Mathematisch Centrum, Amsterdam, 1969.
+\bibitem{Zak20} D. Zakharov, Convex geometry and the Erdős--Ginzburg--Ziv problem, arXiv:2002.09892 (2020).
+\end{thebibliography}
+\end{document}

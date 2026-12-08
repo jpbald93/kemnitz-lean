@@ -1,0 +1,79 @@
+@Kemnitz.sgn_eq_zero : ∀ {ι : Type u_1} [DecidableEq ι] {p : ℕ} [hp : Fact (Nat.Prime p)] (a : ι → ZMod p × ZMod p)
+  (s : Finset ι) (c : ZMod p), 3 * (p - 1) < s.card → Kemnitz.sgn a s c = 0
+@Kemnitz.alon_dubiner : ∀ {ι : Type u_1} [DecidableEq ι] {p : ℕ} [hp : Fact (Nat.Prime p)] (a : ι → ZMod p × ZMod p)
+  {J : Finset ι}, 3 ≤ p → J.card = 3 * p → ∑ i ∈ J, a i = 0 → 0 < Kemnitz.zs a J p
+@Kemnitz.reiher : ∀ {ι : Type u_1} [DecidableEq ι] {p : ℕ} [hp : Fact (Nat.Prime p)] (a : ι → ZMod p × ZMod p)
+  {X : Finset ι}, 3 ≤ p → X.card = 4 * p - 3 → 0 < Kemnitz.zs a X p
+@Kemnitz.zmod_prime : ∀ {ι : Type u_1} {p : ℕ} [hp : Fact (Nat.Prime p)] (a : ι → ZMod p × ZMod p) {X : Finset ι},
+  X.card = 4 * p - 3 → ∃ t ⊆ X, t.card = p ∧ ∑ i ∈ t, a i = 0
+@Kemnitz.int_kemnitz : ∀ {ι : Type u_1} {n : ℕ} {s : Finset ι} (a b : ι → ℤ),
+  4 * n - 3 ≤ s.card → ∃ t ⊆ s, t.card = n ∧ ↑n ∣ ∑ i ∈ t, a i ∧ ↑n ∣ ∑ i ∈ t, b i
+@Kemnitz.zmod_kemnitz : ∀ {ι : Type u_1} {n : ℕ} {s : Finset ι} (a : ι → ZMod n × ZMod n),
+  4 * n - 3 ≤ s.card → ∃ t ⊆ s, t.card = n ∧ ∑ i ∈ t, a i = 0
+@Kemnitz.lattice : ∀ {n : ℕ} (S : Finset (ℤ × ℤ)), 4 * n - 3 ≤ S.card → ∃ T ⊆ S, T.card = n ∧ ∃ c, ∑ x ∈ T, x = n • c
+@Kemnitz.kemnitz_sharp : ∀ {n : ℕ},
+  1 ≤ n →
+    ∀ (t : Finset (Fin 4 × Fin (n - 1))),
+      t.card = n → ¬(↑n ∣ ∑ x ∈ t, Kemnitz.cornerX x ∧ ↑n ∣ ∑ x ∈ t, Kemnitz.cornerY x)
+@Kemnitz.kemnitzNumber_eq : ∀ {n : ℕ}, 1 ≤ n → Kemnitz.kemnitzNumber n = 4 * n - 3
+@Kemnitz.int_eta : ∀ {n : ℕ} {ι : Type u_1} {s : Finset ι} (a b : ι → ℤ),
+  1 ≤ n → 3 * n - 2 ≤ s.card → ∃ t ⊆ s, t.Nonempty ∧ t.card ≤ n ∧ ↑n ∣ ∑ i ∈ t, a i ∧ ↑n ∣ ∑ i ∈ t, b i
+@Kemnitz.etaNumber_eq : ∀ {n : ℕ}, 1 ≤ n → Kemnitz.etaNumber n = 3 * n - 2
+@Kemnitz.int_rank_two : ∀ {ι : Type u_1} {s : Finset ι} {n k : ℕ},
+  1 ≤ n →
+    1 ≤ k →
+      ∀ (a b : ι → ℤ),
+        2 * n + 2 * (n * k) - 3 ≤ s.card → ∃ t ⊆ s, t.card = n * k ∧ ↑n ∣ ∑ i ∈ t, a i ∧ ↑(n * k) ∣ ∑ i ∈ t, b i
+@Kemnitz.zmod_rank_two : ∀ {ι : Type u_1} {s : Finset ι} {n m : ℕ},
+  1 ≤ n →
+    1 ≤ m → n ∣ m → ∀ (a : ι → ZMod n × ZMod m), 2 * n + 2 * m - 3 ≤ s.card → ∃ t ⊆ s, t.card = m ∧ ∑ i ∈ t, a i = 0
+@Kemnitz.int_eta_rank_two : ∀ {ι : Type u_1} {s : Finset ι} {n m : ℕ},
+  1 ≤ n →
+    1 ≤ m →
+      n ∣ m →
+        ∀ (a b : ι → ℤ),
+          2 * n + m - 2 ≤ s.card → ∃ t ⊆ s, t.Nonempty ∧ t.card ≤ m ∧ ↑n ∣ ∑ i ∈ t, a i ∧ ↑m ∣ ∑ i ∈ t, b i
+@Kemnitz.rank_two_sharp : ∀ {n m : ℕ},
+  1 ≤ n →
+    n ≤ m →
+      ∀ (t : Finset (Fin 2 × Fin (m - 1) ⊕ Fin 2 × Fin (n - 1))),
+        t.card = m → ¬(↑n ∣ ∑ x ∈ t, Kemnitz.rkA x ∧ ↑m ∣ ∑ x ∈ t, Kemnitz.rkB x)
+@Kemnitz.eta_rank_two_sharp : ∀ {n m : ℕ},
+  1 ≤ n →
+    n ≤ m →
+      ∀ (t : Finset (Fin (m - 1) ⊕ Fin 2 × Fin (n - 1))),
+        t.Nonempty → t.card ≤ m → ¬(↑n ∣ ∑ x ∈ t, Kemnitz.etA x ∧ ↑m ∣ ∑ x ∈ t, Kemnitz.etB x)
+@Kemnitz.sConst_eq : ∀ {n m : ℕ}, 1 ≤ n → 1 ≤ m → n ∣ m → Kemnitz.sConst n m = 2 * n + 2 * m - 3
+@Kemnitz.etaConst_eq : ∀ {n m : ℕ}, 1 ≤ n → 1 ≤ m → n ∣ m → Kemnitz.etaConst n m = 2 * n + m - 2
+@Kemnitz.sConst_eq_etaConst_add : ∀ {n m : ℕ}, 1 ≤ n → 1 ≤ m → n ∣ m → Kemnitz.sConst n m = Kemnitz.etaConst n m + m - 1
+@Kemnitz.dav_prime : ∀ {ι : Type u_1} [DecidableEq ι] {p : ℕ} [hp : Fact (Nat.Prime p)] (a : ι → ZMod p × ZMod p)
+  {s : Finset ι}, s.card = 2 * p - 1 → ∃ t ⊆ s, t.Nonempty ∧ ∑ i ∈ t, a i = 0
+@Kemnitz.int_dav_sq : ∀ {ι : Type u_1} {s : Finset ι} {n : ℕ},
+  1 ≤ n → ∀ (a b : ι → ℤ), 2 * n - 1 ≤ s.card → ∃ t ⊆ s, t.Nonempty ∧ ↑n ∣ ∑ i ∈ t, a i ∧ ↑n ∣ ∑ i ∈ t, b i
+@Kemnitz.int_dav_rank_two : ∀ {ι : Type u_1} {s : Finset ι} {n k : ℕ},
+  1 ≤ n →
+    1 ≤ k → ∀ (a b : ι → ℤ), n + n * k - 1 ≤ s.card → ∃ t ⊆ s, t.Nonempty ∧ ↑n ∣ ∑ i ∈ t, a i ∧ ↑(n * k) ∣ ∑ i ∈ t, b i
+@Kemnitz.dav_sharp : ∀ {n m : ℕ} (t : Finset (Fin (n - 1) ⊕ Fin (m - 1))),
+  t.Nonempty → ¬(↑n ∣ ∑ x ∈ t, Kemnitz.dvA x ∧ ↑m ∣ ∑ x ∈ t, Kemnitz.dvB x)
+@Kemnitz.davConst_eq : ∀ {n m : ℕ}, 1 ≤ n → 1 ≤ m → n ∣ m → Kemnitz.davConst n m = n + m - 1
+@Kemnitz.etaConst_eq_davConst_add : ∀ {n m : ℕ},
+  1 ≤ n →
+    1 ≤ m →
+      n ∣ m →
+        Kemnitz.etaConst n m = Kemnitz.davConst n m + n - 1 ∧ Kemnitz.sConst n m = Kemnitz.davConst n m + n + m - 2
+'Kemnitz.reiher' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.int_kemnitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.zmod_kemnitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.kemnitzNumber_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.etaNumber_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.zmod_rank_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.sConst_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.etaConst_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.sConst_eq_etaConst_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.davConst_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kemnitz.etaConst_eq_davConst_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m13.354s
+user	0m10.357s
+sys	0m1.378s

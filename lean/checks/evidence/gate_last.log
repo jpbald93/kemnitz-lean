@@ -1,0 +1,7 @@
+gate.sh 2026-12-08 17:45:50 UTC in /home/work/.genteam/agents/agent_r7dvtqfv8ctz/AFM/PaperKemnitz/lean
+sources: /home/work/.genteam/agents/agent_r7dvtqfv8ctz/AFM/PaperKemnitz/lean/Segre.lean /home/work/.genteam/agents/agent_r7dvtqfv8ctz/AFM/PaperKemnitz/lean/Segre/Kemnitz.lean /home/work/.genteam/agents/agent_r7dvtqfv8ctz/AFM/PaperKemnitz/lean/Segre/KemnitzDavenport.lean /home/work/.genteam/agents/agent_r7dvtqfv8ctz/AFM/PaperKemnitz/lean/Segre/KemnitzRankTwo.lean 
+forbidden tokens: none
+build: 1807 jobs
+#check: 25 declarations, 24 required present
+axioms: 12 headline theorems on propext, Classical.choice, Quot.sound
+axiom audit: 96 declarations, all standard

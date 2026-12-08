@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.86]
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{longtable}
+\usepackage{seqsplit}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\small}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{newunicodechar}
+% subscript and superscript letters that appear in Lean notation inside \\texttt
+\newunicodechar{ₐ}{\ensuremath{_{a}}}\newunicodechar{ₑ}{\ensuremath{_{e}}}
+\newunicodechar{ₕ}{\ensuremath{_{h}}}\newunicodechar{ᵢ}{\ensuremath{_{i}}}
+\newunicodechar{ⱼ}{\ensuremath{_{j}}}\newunicodechar{ₖ}{\ensuremath{_{k}}}
+\newunicodechar{ₗ}{\ensuremath{_{l}}}\newunicodechar{ₘ}{\ensuremath{_{m}}}
+\newunicodechar{ₙ}{\ensuremath{_{n}}}\newunicodechar{ₒ}{\ensuremath{_{o}}}
+\newunicodechar{ₚ}{\ensuremath{_{p}}}\newunicodechar{ᵣ}{\ensuremath{_{r}}}
+\newunicodechar{ₛ}{\ensuremath{_{s}}}\newunicodechar{ₜ}{\ensuremath{_{t}}}
+\newunicodechar{ₓ}{\ensuremath{_{x}}}\newunicodechar{ᵏ}{\ensuremath{^{k}}}
+\newunicodechar{ⁿ}{\ensuremath{^{n}}}\newunicodechar{∏}{\ensuremath{\prod}}
+\newunicodechar{∑}{\ensuremath{\sum}}\newunicodechar{∅}{\ensuremath{\varnothing}}
+\newunicodechar{∀}{\ensuremath{\forall}}\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∈}{\ensuremath{\in}}\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}\newunicodechar{≠}{\ensuremath{\ne}}
+\newunicodechar{⇒}{\ensuremath{\Rightarrow}}\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}\newunicodechar{⟨}{\ensuremath{\langle}}
+\newunicodechar{⟩}{\ensuremath{\rangle}}\newunicodechar{‖}{\ensuremath{\|}}
+\newunicodechar{∘}{\ensuremath{\circ}}\newunicodechar{≃}{\ensuremath{\simeq}}
+\newunicodechar{≅}{\ensuremath{\cong}}\newunicodechar{⊆}{\ensuremath{\subseteq}}
+
+\providecommand{\textquotesingle}{'}
+\providecommand{\textquotedbl}{"}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% A declaration of the development; the anchors resolve against the pinned tree.
+\urlstyle{tt}
+\newcommand{\src}[2]{\texttt{#1}:#2}
+
+\title{Kemnitz's conjecture in Lean 4: Reiher's theorem and the zero-sum constants of finite abelian groups of rank at most two}
+\author{Josh Bald\\[2pt]
+Independent researcher, Ontario, Canada\\
+\texttt{jpbald93@gmail.com}\\
+ORCID: 0009-0002-1317-6489
+\thanks{\textcopyright\ 2026 Josh Bald. This paper is released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), \url{https://creativecommons.org/licenses/by/4.0/}; the code of the supplementary archive is released under the Apache License 2.0, \url{https://www.apache.org/licenses/LICENSE-2.0}.}}
+\date{8 December 2026}
+\emergencystretch=3em
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Kemnitz conjectured in 1983 that among any 4n $-$ 3 lattice points in the plane there are n whose centroid is a lattice point, and that the bound is optimal; Reiher proved this in 2003--2007 by combining the Chevalley--Warning theorem with double-counting congruences. We give a complete formal proof of Kemnitz's conjecture in Lean 4 with Mathlib, following Reiher's argument, together with the matching lower bound. Building on it, and on Mathlib's Erdős--Ginzburg--Ziv theorem, we formalise the values of the Davenport constant, of the constant $\eta$ and of the Erdős--Ginzburg--Ziv constant for every finite abelian group of rank at most two: for positive n and m with n \textbar{} m, D($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = n + m $-$ 1, $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + m $-$ 2 and s($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + 2m $-$ 3, with the extremal sequences. On the way we formalise a signed Chevalley--Warning count, Alon and Dubiner's lemma that for odd p, 3p points of Fₚ$^{2}$ with zero sum contain p with zero sum, and Gao's relation s = $\eta$ + exp $-$ 1 for these groups. Reiher's auxiliary variable is implemented by adjoining a dummy zero point, and one of his congruences, which he describes as analogous to another, comes directly from the residue class $-$1. The development has 1 623 lines, checks in about a minute and a half on a two-core machine (57 s, 13 s and 20 s for the three modules, Mathlib prebuilt at the pin), and uses only the standard axioms. The values of the Davenport constant of rank-two groups, and several rank-two special cases of s and $\eta$, are already formalised in PaperLib (Google DeepMind) --- its exact values for ($\mathbb{Z}$/2\textsuperscript{a)}r and ($\mathbb{Z}$/3)\^{}r give Kemnitz's conjecture for n a power of two or n = 3. We did not find it for general n, nor Reiher's theorem, nor the general rank-two formulae for s and $\eta$, in any of the archives we searched; \S{}6 says what a search can and cannot establish. We claim no priority over the mathematics.
+\end{abstract}
+
+\hypertarget{introduction}{%
+\section{Introduction}\label{introduction}}
+
+\hypertarget{the-theorems}{%
+\subsection{The theorems}\label{the-theorems}}
+
+Erdős, Ginzburg and Ziv {[}5{]} proved in 1961 that among any 2n $-$ 1 integers there are n whose sum is divisible by n.~Harborth {[}9{]} asked for the analogue in dimension d, and Kemnitz {[}10{]} conjectured that in the plane the answer is 4n $-$ 3.
+
+\textbf{Theorem 1.1} (Kemnitz's conjecture; Reiher {[}14{]}). \emph{Let n $\ge$ 1. Among any at least 4n $-$ 3 lattice points (a$_1$, b$_1$), (a$_2$, b$_2$), \ldots{} $\in$ $\mathbb{Z}$$^{2}$, repetitions allowed, there are n of them --- a subfamily of size exactly n --- whose coordinate sums are both divisible by n.~The number 4n $-$ 3 cannot be lowered: for every shorter length there are families with no such n.}
+
+The lower bound is the family consisting of the four corners of the unit square, each taken n $-$ 1 times; Kemnitz also observed that the set of n satisfying the conjecture is closed under multiplication, so that it suffices to treat primes. Alon and Dubiner {[}1{]} proved a linear bound and the key lemma that we recall as Corollary 3.2; Rónyai {[}15{]} proved the bound 4p $-$ 2 for primes; and Reiher {[}14{]} proved the conjecture in a short paper by combining the Chevalley--Warning theorem with a sequence of counting congruences (see also {[}16{]} for another proof and {[}8{]} for a variant of Reiher's argument); the higher-dimensional continuation is {[}2{]}.
+
+In the language of zero-sum theory {[}6, 7{]}, Theorem 1.1 says that the Erdős--Ginzburg--Ziv constant of $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ is s($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 4n $-$ 3. Here, for a finite abelian group G, s(G) is the least $\ell$ such that every sequence of $\ell$ elements of G has a subsequence of length exp(G) with sum zero, $\eta$(G) is the least $\ell$ such that every sequence of $\ell$ elements has a non-empty subsequence of length at most exp(G) with sum zero, and the Davenport constant D(G) is the least $\ell$ such that every sequence of $\ell$ elements has a non-empty subsequence with sum zero. Every finite abelian group of rank at most two is $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ with n $\ge$ 1, m $\ge$ 1 and n \textbar{} m, and for these groups all three constants are known.
+
+\textbf{Theorem 1.2} (see {[}7, Theorem 5.8.3{]} for s and $\eta$). \emph{Let n $\ge$ 1 and m $\ge$ 1 with n \textbar{} m. Then D($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = n + m $-$ 1, $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + m $-$ 2 and s($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + 2m $-$ 3.}
+
+The value of D is due to Olson {[}13{]} and van Emde Boas {[}17{]}; the upper bound for s rests on Theorem 1.1. We cite Theorem 5.8.3 for s and $\eta$ only: the value of D is quoted there from {[}13, 17{]}, and our reference for it is {[}13, 17{]} directly.
+
+\hypertarget{what-is-formalised}{%
+\subsection{What is formalised}\label{what-is-formalised}}
+
+Both theorems are formalised in Lean 4 {[}12{]} with Mathlib {[}18{]}, together with Reiher's intermediate congruences and the counts they rest on. The development is three files, 1 623 lines, 96 declarations:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{Segre/\allowbreak Kemnitz.\allowbreak lean} (993 lines) --- the signed Chevalley--Warning count, Reiher's congruences, Theorem 1.1 for all moduli, its lattice form, the lower bound and the constants s($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 4n $-$ 3 and $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 3n $-$ 2;
+\item
+  \texttt{Segre/\allowbreak KemnitzRankTwo.\allowbreak lean} (297 lines) --- s($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + 2m $-$ 3 and $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + m $-$ 2 for n $\ge$ 1, m $\ge$ 1 and n \textbar{} m, with the extremal sequences and Gao's relation;
+\item
+  \texttt{Segre/\allowbreak KemnitzDavenport.\allowbreak lean} (333 lines) --- D($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = n + m $-$ 1 for n $\ge$ 1, m $\ge$ 1 and n \textbar{} m, and the relations $\eta$ = D + n $-$ 1 and s = D + n + m $-$ 2.
+\end{itemize}
+
+The five headline statements quoted here, and the twelve whose axioms the verification prints (\texttt{reiher}, \texttt{int\_kemnitz}, \texttt{zmod\_kemnitz}, \texttt{lattice}, \texttt{kemnitzNumber\_eq}, \texttt{etaNumber\_eq}, \texttt{zmod\_rank\_two}, \texttt{sConst\_eq}, \texttt{etaConst\_eq}, \texttt{sConst\_eq\_etaConst\_add}, \texttt{davConst\_eq}, \texttt{etaConst\_eq\_davConst\_add}), are the ones numbered in this paper; the rest are in the statement sheet of the deposit.
+
+\emph{From \src{Segre/Kemnitz.lean}{726}:}
+
+\begin{Verbatim}
+theorem int_kemnitz (a b : ι → ℤ) (hs : 4 * n - 3 ≤ #s) :
+    ∃ t ⊆ s, #t = n ∧ (n : ℤ) ∣ ∑ i ∈ t, a i ∧ (n : ℤ) ∣ ∑ i ∈ t, b i := by
+\end{Verbatim}
+
+\emph{From \src{Segre/Kemnitz.lean}{918}:}
+
+\begin{Verbatim}
+theorem kemnitzNumber_eq (hn : 1 ≤ n) : kemnitzNumber n = 4 * n - 3 := by
+\end{Verbatim}
+
+\emph{From \src{Segre/KemnitzRankTwo.lean}{232}:}
+
+\begin{Verbatim}
+theorem sConst_eq (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ∣ m) : sConst n m = 2 * n + 2 * m - 3 := by
+\end{Verbatim}
+
+\emph{From \src{Segre/KemnitzRankTwo.lean}{260}:}
+
+\begin{Verbatim}
+theorem etaConst_eq (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ∣ m) : etaConst n m = 2 * n + m - 2 := by
+\end{Verbatim}
+
+\emph{From \src{Segre/KemnitzDavenport.lean}{296}:}
+
+\begin{Verbatim}
+theorem davConst_eq (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ∣ m) : davConst n m = n + m - 1 := by
+\end{Verbatim}
+
+The constants are defined as infima of admissible lengths, with an element of $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ represented by an integer pair:
+
+\emph{From \src{Segre/KemnitzRankTwo.lean}{220}:}
+
+\begin{Verbatim}
+noncomputable def sConst (n m : ℕ) : ℕ :=
+  sInf {L | ∀ a b : Fin L → ℤ, ∃ t : Finset (Fin L), #t = m ∧ (n : ℤ) ∣ ∑ i ∈ t, a i ∧
+    (m : ℤ) ∣ ∑ i ∈ t, b i}
+\end{Verbatim}
+
+and \texttt{etaConst} replaces \texttt{\#t\ =\ m} by \texttt{t.Nonempty\ ∧\ \#t\ ≤\ m}. Since every sequence over $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ lifts to integer pairs, these are the usual constants when n \textbar{} m, so that the exponent of $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ is m.
+
+We also give the forms with values in ($\mathbb{Z}$/n)$^{2}$ and in $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ (\texttt{zmod\_kemnitz}, \texttt{zmod\_rank\_two}), Reiher's formulation with a finite set of distinct lattice points and an integral centroid (\texttt{lattice}), the constant $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 3n $-$ 2 (\texttt{etaNumber\_eq}), and Gao's relation s = $\eta$ + exp $-$ 1 for rank two (\texttt{sConst\_eq\_etaConst\_add}). The case n = 1 of Theorem 1.2 gives back s($\mathbb{Z}$ₘ) = 2m $-$ 1 and $\eta$($\mathbb{Z}$ₘ) = m.
+
+\hypertarget{what-is-not-claimed}{%
+\subsection{What is not claimed}\label{what-is-not-claimed}}
+
+We claim no priority over the mathematics: every theorem in this paper is classical, and the bibliography names the papers that prove them, while \S{}6 records what is already formalised where. What is new is the formalisation, and it is not new in every part --- see \S{}6. The formalisation says nothing about the inverse problems for s and $\eta$, about rank three or higher, or about the Alon--Dubiner bounds in dimension d $\ge$ 3.
+
+\hypertarget{setup-and-the-exact-statements}{%
+\section{Setup and the exact statements}\label{setup-and-the-exact-statements}}
+
+Fix a prime p and a family a : $\iota$ $\to$ Fₚ$^{2}$; sequences are indexed families, so repeated values are allowed throughout. For a finite set X $\subseteq$ $\iota$ and k $\in$ $\mathbb{N}$ write
+
+\begin{Verbatim}
+ρ_k(X) = #{I ⊆ X : |I| = k, Σ_{i∈I} a_i = 0},        S_c(X) = Σ_{I ⊆ X, |I| ≡ c (p), Σ_I a_i = 0} (−1)^{|I|} ∈ Fₚ.
+\end{Verbatim}
+
+These are \texttt{zs\ a\ X\ k} and \texttt{sgn\ a\ X\ c} in the formalisation.
+
+\textbf{Proposition 2.1} (\texttt{sgn\_eq\_zero}). \emph{If \textbar X\textbar{} \textgreater{} 3(p $-$ 1), then S\_c(X) = 0 for every c $\in$ Fₚ.}
+
+The proof takes variables x$_i$ (i $\in$ X) and the polynomials $\Sigma$ x$_i$\^{}\{p$-$1\} $-$ c, $\Sigma$ a$'$$_i$x$_i$\^{}\{p$-$1\} and $\Sigma$ a$''$$_i$x$_i$\^{}\{p$-$1\}, where a$_i$ = (a$'$$_i$, a$''$$_i$). Their degrees add up to at most 3(p $-$ 1) \textless{} \textbar X\textbar, so by the Chevalley--Warning theorem --- in Mathlib, \texttt{char\_dvd\_card\_solutions\_of\_fintype\_sum\_lt} --- the number of common zeros is divisible by p.~Since x\^{}\{p$-$1\} is 1 or 0 according as x $\ne$ 0 or x = 0, a point x is a common zero if and only if its support I satisfies \textbar I\textbar{} $\equiv$ c and $\Sigma$\_I a$_i$ = 0, and exactly (p $-$ 1)\^{}\{\textbar I\textbar\} points have support I. The number of common zeros is therefore $\Sigma$ (p $-$ 1)\^{}\{\textbar I\textbar\} over those I, and reducing modulo p gives S\_c(X).
+
+Formally, the count of the points with support I is a product over X (\texttt{card\_supp\_eq}), and the count of the common zeros is a sum over the fibres of the support map (\texttt{card\_solutions}). Grouping the subsets by size and enumerating the sizes k \textless{} 4p in a residue class (\texttt{sum\_range\_residue}) gives, for odd p and \textbar X\textbar{} \textless{} 4p,
+
+\begin{Verbatim}
+S_0(X) = 1 − ρ_p(X) + ρ_{2p}(X) − ρ_{3p}(X),      S_{−1}(X) = ρ_{p−1}(X) − ρ_{2p−1}(X) + ρ_{3p−1}(X) − ρ_{4p−1}(X),
+\end{Verbatim}
+
+which are \texttt{sgn\_zero\_eq} and \texttt{sgn\_neg\_one\_eq}. Reiher also uses a system with one extra variable y added to the first polynomial. We implement it by adjoining a point: let X$^{+}$ be X together with a new index carrying the value 0 $\in$ Fₚ$^{2}$ (\texttt{ext0}, on \texttt{Option\ ι}). Splitting the subsets of X$^{+}$ according to whether they contain the new index gives
+
+\begin{Verbatim}
+S_c(X⁺) = S_c(X) − S_{c−1}(X)        (`sgn_ext0`),
+\end{Verbatim}
+
+so Proposition 2.1 for X$^{+}$ gives S$_0$(X) = S$-$$_1$(X) as soon as \textbar X\textbar{} $\ge$ 3p $-$ 3.
+
+\hypertarget{reihers-argument}{%
+\section{Reiher's argument}\label{reihers-argument}}
+
+Let p $\ge$ 3 be prime and \textbar X\textbar{} = 4p $-$ 3. All congruences are in Fₚ, and the numbering is Reiher's {[}14{]}.
+
+\textbf{Corollary 3.1} (Corollaries 2.2--2.4). \emph{(a) If \textbar J\textbar{} = 3p $-$ 3, then 1 $-$ $\rho$\_\{p$-$1\}(J) $-$ $\rho$\_p(J) + $\rho$\_\{2p$-$1\}(J) + $\rho$\_\{2p\}(J) $\equiv$ 0. (b) If 3p $-$ 2 $\le$ \textbar J\textbar{} $\le$ 3p $-$ 1, then 1 $-$ $\rho$\_p(J) + $\rho$\_\{2p\}(J) $\equiv$ 0; if moreover $\rho$\_p(J) = 0, then $\rho$\_\{2p\}(J) $\equiv$ $-$1.}
+
+These are \texttt{cor22}, \texttt{cor23} and \texttt{cor24}. Part (a) is S$_0$(J) = S$-$$_1$(J) written out, the terms with k $\ge$ 3p $-$ 1 vanishing; part (b) is S$_0$(J) = 0 with the same expansion.
+
+\textbf{Corollary 3.2} (Alon--Dubiner {[}1{]}; Reiher, Corollary 2.5). \emph{If \textbar J\textbar{} = 3p and $\Sigma$\_J a$_i$ = 0, then $\rho$\_p(J) \textgreater{} 0.}
+
+This is \texttt{alon\_dubiner}. Otherwise remove one element: the remaining 3p $-$ 1 points still have no zero-sum p-subset, so by Corollary 3.1(b) they have a zero-sum 2p-subset T, and J ~T is a zero-sum p-subset of J.
+
+From now on \textbar X\textbar{} = 4p $-$ 3, and we abbreviate u = $\rho$\_\{p$-$1\}(X), v = $\rho$\_p(X), w = $\rho$\_\{2p$-$1\}(X), z = $\rho$\_\{2p\}(X), s = $\rho$\_\{3p$-$1\}(X), t = $\rho$\_\{3p\}(X).
+
+\textbf{Corollary 3.3} (Corollaries 2.6 and 2.7). \emph{(a) 1 $-$ v + z $-$ t $\equiv$ 0 and u $-$ w + s $\equiv$ 0. (b) 3 $-$ 2u $-$ 2v + w + z $\equiv$ 0.}
+
+These are \texttt{cor26} and \texttt{cor27}. In (a) the first congruence is S$_0$(X) = 0 and the second is S$-$$_1$(X) = 0, both by Proposition 2.1, with $\rho$\_\{4p$-$1\}(X) = 0. Reiher states the second congruence as analogous to the first; with the signed form it is simply the residue class $-$1. For (b), sum Corollary 3.1(a) over all (3p $-$ 3)-subsets of X. For m $\le$ r $\le$ \textbar X\textbar, a fixed m-subset lies in C(\textbar X\textbar{} $-$ m, r $-$ m) subsets of size r (\texttt{card\_supersets}); the identity is used only in that range, so
+
+\begin{Verbatim}
+Σ_{|I| = r} ρ_m(I) = C(|X| − m, r − m) ρ_m(X)        (`sum_zs_powersetCard`),
+\end{Verbatim}
+
+and the sum equals C(4p $-$ 3, 3p $-$ 3) $-$ C(3p $-$ 2, 2p $-$ 2)u $-$ C(3p $-$ 3, 2p $-$ 3)v + C(2p $-$ 2, p $-$ 2)w + C(2p $-$ 3, p $-$ 3)z. One step of Lucas' theorem --- Mathlib's \texttt{Choose.choose\_modEq\_choose\_mod\_mul\_choose\_div\_nat} --- gives the coefficients 3, 2, 2, 1, 1 modulo p; for instance 4p $-$ 3 = 3p + (p $-$ 3) and 3p $-$ 3 = 2p + (p $-$ 3), so C(4p $-$ 3, 3p $-$ 3) $\equiv$ C(p $-$ 3, p $-$ 3)$\cdot$C(3, 2) = 3.
+
+\textbf{Lemma 3.4} (Reiher, Lemma 3.1). \emph{If v = 0, then u $\equiv$ s.}
+
+This is \texttt{lemma31}. Count the pairs (A, B) of disjoint subsets of X with \textbar A\textbar{} = p $-$ 1, \textbar B\textbar{} = p $-$ 2, $\Sigma$\_A a$_i$ = 0 and $\Sigma$\_B a$_i$ = $\Sigma$\_X a$_i$. For a fixed A, complementation in X $-$ A (\texttt{card\_filter\_compl}) turns the admissible B into the zero-sum 2p-subsets of X $-$ A, a set of 3p $-$ 2 points without zero-sum p-subsets; by Corollary 3.1(b) there are $\equiv$ $-$1 of them, so the count is $\equiv$ $-$u. For a fixed B, complementation in X $-$ B turns the admissible A into the zero-sum 2p-subsets of X $-$ B, again $\equiv$ $-$1 of them; and complementation in X shows that the number of admissible B is s. So the count is also $\equiv$ $-$s.
+
+\textbf{Theorem 3.5} (Reiher {[}14{]}). \emph{If p $\ge$ 3 is prime and \textbar X\textbar{} = 4p $-$ 3, then $\rho$\_p(X) \textgreater{} 0.}
+
+This is \texttt{reiher}. Suppose v = 0. Subtracting the first congruence of Corollary 3.3(a) from the sum of the second one, of Corollary 3.3(b) and of u $-$ s $\equiv$ 0 (Lemma 3.4) gives t + 2 $\equiv$ 0, so t $\equiv$ $-$2 $\not\equiv$ 0; in Lean this is \texttt{linear\_combination\ -ha\ +\ hc\ +\ hb\ +\ hd}. So X has a zero-sum 3p-subset, which by Corollary 3.2 contains a zero-sum p-subset, contradicting v = 0.
+
+\hypertarget{all-moduli-the-lower-bound-and-the-groups-of-rank-two}{%
+\section{All moduli, the lower bound and the groups of rank two}\label{all-moduli-the-lower-bound-and-the-groups-of-rank-two}}
+
+For p = 2 the statement follows from the box principle: among five points of F$_2$$^{2}$ two coincide, and their sum is zero (\texttt{kemnitz\_two}). Together with Theorem 3.5 this gives the case of a prime modulus in ($\mathbb{Z}$/p)$^{2}$ (\texttt{zmod\_prime}) and in $\mathbb{Z}$$^{2}$ (\texttt{int\_prime}). The general case is by induction on the prime factorisation (\texttt{Nat.prime\_composite\_induction}), as in Mathlib's proof of the Erdős--Ginzburg--Ziv theorem: from 4mn $-$ 3 points one extracts 4m $-$ 3 disjoint n-subsets whose sums are divisible by n in both coordinates (after k $\le$ 4m $-$ 4 extractions at least 4n $-$ 3 points remain), applies the theorem for m to the quotients of their sums by n, and takes the union of the m chosen subsets (\texttt{int\_kemnitz}).
+
+For the lower bound, let the index set be \{0,1,2,3\} $\times$ \{1, \ldots, n $-$ 1\} and give (j, $\cdot$) the j-th corner of the unit square (\texttt{cornerX}, \texttt{cornerY}). If n of these points have both coordinate sums divisible by n, then each coordinate sum, being a number of points between 0 and n, is 0 or n; so either none or all of the chosen points have first coordinate 1, and likewise for the second coordinate. Hence all chosen points are the same corner, of which there are only n $-$ 1 (\texttt{kemnitz\_sharp}). With an embedding of \{1, \ldots, m\} into the index set for m $\le$ 4n $-$ 4 this gives \texttt{kemnitzNumber\_eq}. The constant $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 3n $-$ 2 follows in the usual way: adding n $-$ 1 copies of the origin to 3n $-$ 2 points and applying Theorem 1.1 gives a non-empty zero-sum subfamily of at most n of the original points (\texttt{int\_eta}), and the points (1,0), (0,1), (1,1), each taken n $-$ 1 times, show that 3n $-$ 2 is optimal (\texttt{eta\_sharp}).
+
+Now let n $\ge$ 1 and k $\ge$ 1, and put m = nk. An element of $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ is represented by an integer pair (a, b), and a subfamily has sum zero if and only if n \textbar{} $\Sigma$ a and m \textbar{} $\Sigma$ b.
+
+\emph{Upper bound for s} (\texttt{int\_rank\_two}), for m = nk with k $\ge$ 1. Given 2n + 2m $-$ 3 points, extract 2k $-$ 1 disjoint n-subsets whose sums are divisible by n in both coordinates; this is possible by Theorem 1.1, since after j $\le$ 2k $-$ 2 extractions at least 2n + 2nk $-$ 3 $-$ jn $\ge$ 4n $-$ 3 points remain. Apply the Erdős--Ginzburg--Ziv theorem for the modulus k (Mathlib's \texttt{Int.erdos\_ginzburg\_ziv}) to the quotients by n of the second coordinate sums of the 2k $-$ 1 blocks: k of the blocks have quotient sum divisible by k, and their union has nk = m points, first coordinate sum divisible by n and second coordinate sum divisible by nk.
+
+\emph{Upper bound for $\eta$} (\texttt{int\_eta\_rank\_two}). Add m $-$ 1 copies of the origin to 2n + m $-$ 2 points and apply the bound for s: the m chosen points cannot all be the m $-$ 1 adjoined indices, so deleting the adjoined ones leaves between one and m original points with the same sum.
+
+\emph{Lower bounds} (\texttt{rank\_two\_sharp}, \texttt{eta\_rank\_two\_sharp}). For s take (0,0) and (0,1) each m $-$ 1 times and (1,0) and (1,1) each n $-$ 1 times, 2n + 2m $-$ 4 points in all; for $\eta$ omit the (0,0)'s, leaving 2n + m $-$ 3 points. In both cases the first coordinate sum of a candidate subfamily lies in {[}0, 2n $-$ 2{]} and the second in {[}0, m + n $-$ 2{]}, so they are 0 or n and 0 or m respectively (as n $\le$ m), and a short case analysis on the four fibre sizes rules out every case; in Lean the case analysis is a single call to \texttt{omega} after the fibre sizes and their bounds have been put in context. With an embedding of \{1, \ldots, L\} into the index set for L below the bound, this gives \texttt{sConst\_eq} and \texttt{etaConst\_eq} --- the s and $\eta$ halves of Theorem 1.2 --- and Gao's relation s = $\eta$ + m $-$ 1 for these groups.
+
+\emph{The Davenport constant} (\texttt{KemnitzDavenport.\allowbreak lean}) completes Theorem 1.2 with D($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = n + m $-$ 1 (\texttt{davConst\_eq}). The proof is the usual one, with $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 3n $-$ 2 as the tool for extracting short zero-sum blocks. In the prime case (\texttt{dav\_prime}), among 2p $-$ 1 points of Fₚ$^{2}$ the two polynomials $\Sigma$ a$'$$_i$x$_i$\^{}\{p$-$1\} and $\Sigma$ a$''$$_i$x$_i$\^{}\{p$-$1\} have degree sum at most 2p $-$ 2, so by the Chevalley--Warning theorem their number of common zeros is divisible by p; the zero vector is one of them, so there is another, and its support is a non-empty zero-sum subfamily. The square case (\texttt{int\_dav\_sq}) is by induction on the prime factorisation, and unlike the Kemnitz induction it needs blocks of variable length: for n = xy one extracts 2y $-$ 2 disjoint non-empty blocks, each of length at most x and with both sums divisible by x, using $\eta$($\mathbb{Z}$ₓ $\oplus$ $\mathbb{Z}$ₓ) $\le$ 3x $-$ 2, which leaves at least 2x $-$ 1 points; one further block comes from those by D($\mathbb{Z}$ₓ $\oplus$ $\mathbb{Z}$ₓ) $\le$ 2x $-$ 1; and the inductive hypothesis for y, applied to the 2y $-$ 1 pairs of quotient sums, selects a non-empty set of blocks whose union is zero-sum modulo xy. The general case (\texttt{int\_dav\_rank\_two}) extracts k $-$ 1 disjoint non-empty blocks of length at most n: after j $\le$ k $-$ 2 of them at least n + nk $-$ 1 $-$ jn $\ge$ 3n $-$ 1 $\ge$ 3n $-$ 2 points remain, so $\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₙ) = 3n $-$ 2 applies; the remainder then has at least 2n $-$ 1 points and gives one more block by the square case; the k second-coordinate block sums, divided by n, have a non-empty zero-sum subcollection by D($\mathbb{Z}$ₖ) = k --- the case n = 1 of the bound for $\eta$ --- since each block's first-coordinate sum is already divisible by n, the union of the selected blocks is the required subfamily. The lower bound (\texttt{dav\_sharp}) is the points (1,0) taken n $-$ 1 times and (0,1) taken m $-$ 1 times, which have no non-empty zero-sum subfamily. With the values of $\eta$ and s this gives $\eta$ = D + n $-$ 1 and s = D + n + m $-$ 2 (\texttt{etaConst\_eq\_davConst\_add}).
+
+\hypertarget{what-was-checked}{%
+\section{What was checked}\label{what-was-checked}}
+
+The tree is pinned at Lean 4.25.0 and Mathlib v4.25.0 (\texttt{1ccd71f89c}). Everything below was run on the shipped sources, and the logs and scripts are in the deposit.
+
+{\scriptsize\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+check
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+build & \texttt{lake\ build}, 1 807 jobs, exit 0; the three modules in 57 s, 13 s, 20 s \\
+forbidden tokens & no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom}, \texttt{unsafe} in the tree \\
+axioms, 12 headline theorems & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, nothing else \\
+axioms, all 96 declarations & the same three axioms or a subset; no \texttt{sorryAx}, no \texttt{ofReduceBool} \\
+statement mutations & 8 of 8 rejected (constant, conclusion and hypothesis tampering) \\
+hypothesis ablation & 2 hypotheses shown necessary by a machine-checked counterexample; 1 further counterexample constructed but not formalised; 2 boundary cases recorded as not needed \\
+non-vacuity & 8 concrete witnesses, each decided by the kernel \\
+definition bridges & 8 bridges added and checked (\texttt{checks/\allowbreak Layer10.\allowbreak lean}): \texttt{kemnitzNumber\ n\ =\ sConst\ n\ n}, \texttt{etaNumber\ n\ =\ etaConst\ n\ n}, \texttt{sConst\ n\ n\ =\ 4n\ −\ 3}, their conjunction, \texttt{zs} and \texttt{sgn} against the paper's definitions, \texttt{kemnitzNumber\ 1\ =\ 1}, and the three diagonal values \\
+\end{longtable}}
+
+The gate script (\texttt{gate.sh}) reproduces the first four rows and prints one \texttt{PASS} line; every timing and count in the table, with the command that produced it, is in the deposit's \texttt{NUMBERS.md}. The mutation suite changes one thing at a time, and each mutated statement is then attacked with the original proof term, which must fail to elaborate. The eight mutations are: the constant 4n $-$ 3 of \texttt{kemnitzNumber\_eq} to 4n $-$ 2; the constant 2n + 2m $-$ 3 of \texttt{sConst\_eq} to 2n + 2m $-$ 2; the constant 2n + m $-$ 2 of \texttt{etaConst\_eq} to 2n + m $-$ 1; the constant n + m $-$ 1 of \texttt{davConst\_eq} to n + m; the conclusion \texttt{t.card\ =\ n} of \texttt{int\_kemnitz} to \texttt{t.card\ =\ n\ +\ 1}; the conclusion \texttt{0\ \textless{}\ $\rho$\_p} of \texttt{reiher} to \texttt{2\ ≤\ ρ\_p}; the strict inequality \(3(p-1) < |s|\) of \texttt{sgn\_eq\_zero} to a non-strict one; and the divisibility hypothesis of \texttt{sConst\_eq} removed. All eight are rejected. This is a sensitivity test on the proof term, not a proof that the mutated statements are false; where falsity is known it is established separately, by the counterexamples below.
+
+Two hypotheses were ablated with machine-checked counterexamples: dropping n \textbar{} m from \texttt{sConst\_eq} makes the defining set empty at (n,m) = (2,3) --- the constant family a $\equiv$ 1 has $\Sigma$ a = 3 on every 3-subset --- so \texttt{sConst\ 2\ 3\ =\ 0\ ≠\ 7}; dropping 1 $\le$ m gives \texttt{sConst\ 2\ 0\ =\ 0\ ≠\ 1}. A third counterexample exists but is only constructed, not formalised: relaxing the strict inequality of Proposition 2.1 to 3(p$-$1) $\le$ \textbar s\textbar{} fails at p = 3 on six explicit points, whose signed count in the class 0 is 1. The hypotheses 3 $\le$ p of Theorem 3.5 and 1 $\le$ n of \texttt{kemnitzNumber\_eq} are \emph{not} needed at the boundary: at p = 2 the conclusion is still true, with a separate pigeonhole proof (\texttt{kemnitz\_two}), and at n = 0 both sides of the identity are 0. The layer records these two as boundary cases where the conclusion survives, and does not count them as necessary hypotheses.
+
+A machine-checked bridge closes a gap in the write-up: \texttt{kemnitzNumber\ n} and \texttt{sConst\ n\ n} are separate definitions in the tree, and Theorem 1.1 and Theorem 1.2 must agree on the diagonal. The bridge \texttt{kemnitzNumber\ n\ =\ sConst\ n\ n} is definitional, and with \texttt{sConst\_eq} it gives \texttt{sConst\ n\ n\ =\ 4n\ −\ 3} --- the two theorems are not only both true but visibly the same statement at n = m.
+
+An independent exhaustive search over multisets, a short Python program in the archive, evaluates s and $\eta$ for (n,m) $\in$ \{(1,1), (1,2), (1,3), (1,4), (2,2), (2,4), (3,3), (2,6)\} and D for (n,m) $\in$ \{(1,1), (1,2), (1,5), (2,2), (2,4), (3,3), (2,6), (3,6), (4,4)\}, and the values agree with Theorem 1.2. Neither this check nor the p = 3 counterexample of the previous paragraph is formalised: they are the paper's two computational results, and both are independent confirmations rather than parts of the proofs.
+
+\hypertarget{prior-art}{%
+\section{Prior art}\label{prior-art}}
+
+The values of the Davenport constant of rank-two groups are already formalised, and we say so plainly.
+
+\textbf{PaperLib} {[}20{]} (\texttt{google-deepmind/\allowbreak formal-papers}, the DeepMind formalisation library, at \texttt{e40841e}, imported 2026-12-04) proves, in \texttt{PaperLib/\allowbreak GroupTheory/\allowbreak FiniteAbelian/\allowbreak DavenportRankTwo.\allowbreak lean}, \texttt{AddCommGroup.davenportConstant\_zmod\_prod\_zmod\_of\_dvd}: D($\mathbb{Z}$/n$_1$ $\times$ $\mathbb{Z}$/n$_2$) = n$_1$ + n$_2$ $-$ 1 for 0 \textless{} n$_1$ \textbar{} n$_2$. It also proves the general binary formula gcd(a,b) + lcm(a,b) $-$ 1, and D(G) = D*(G) for every finite abelian group of rank at most two. The Davenport paragraph of \S{}4 is therefore an independent proof of a theorem that is already in a formal library, and we claim nothing for it.
+
+{\scriptsize\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+statement
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+status elsewhere at the pin searched
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+D($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = n + m $-$ 1 for n \textbar{} m, rank-two groups & \textbf{formalised} in PaperLib (\texttt{davenportConstant\_zmod\_prod\_zmod\_of\_dvd}, \(gcd + lcm - 1\), rank $\le$ 2) \\
+s($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + 2m $-$ 3, all n $\ge$ 1, m $\ge$ 1 with n \textbar{} m & not found; PaperLib proves the equalities s(C\_m $\times$ C$_2$) = 2m + 1 for even m $\ge$ 2 (\texttt{Combinatorics/\allowbreak Additive/\allowbreak BicyclicZeroSum.\allowbreak lean}), s(($\mathbb{Z}$/2\textsuperscript{a)}r) and s(($\mathbb{Z}$/3)\^{}r) for all a $\ge$ 1, r $\ge$ 1 (\texttt{Combinatorics/\allowbreak Additive/\allowbreak ZeroSumConstants/\allowbreak Harborth.\allowbreak lean}, \texttt{egzConstant\_pi\_zmod\_two\_pow} and \texttt{egzConstant\_pi\_zmod\_three}), and s($\mathbb{Z}$ₙ) = 2n $-$ 1 (\texttt{egzConstant\_zmod}) \\
+$\eta$($\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ) = 2n + m $-$ 2, all n $\ge$ 1, m $\ge$ 1 with n \textbar{} m & not found; PaperLib has $\eta$($\mathbb{Z}$\_p$^{2}$) $\le$ 3p $-$ 2 and the cyclic values \\
+Kemnitz's conjecture for \textbf{general n}, and Reiher's theorem for odd primes & \textbf{not found} in any archive searched. PaperLib's \texttt{egzConstant\_pi\_zmod\_two\_pow} and \texttt{egzConstant\_pi\_zmod\_three} (all r $\ge$ 1) give the conjecture at r = 2 for n = 2\^{}a and n = 3, and its $\eta$($\mathbb{Z}$\_p$^{2}$) $\le$ 3p $-$ 2 is the $\eta$-half at prime moduli \\
+signed Chevalley--Warning count S\_c & not found; Mathlib has the solution-count form and PaperLib uses it once \\
+Gao's relation s = $\eta$ + exp $-$ 1 & a \emph{conjecture} in PaperLib (\texttt{GaoConjecture}); proved here only for rank two \\
+\end{longtable}}
+
+The searches, on 8 December 2026: Mathlib at the pin (no \texttt{kemnitz}, no zero-sum constant, EGZ present); PaperLib at \texttt{e40841e} (168 082 files, all zero-sum modules read); atlas-lean (\texttt{facebookresearch/\allowbreak atlas-lean}) at \texttt{93a63289} (289 325 files; only weighted Davenport constants and the unrelated Davenport--Schinzel problem); Lean Pool {[}11{]} at \texttt{01db1d70} (Zakharov's asymptotic theorem {[}19{]} s(F\_p\^{}d) = p$\cdot$w(F\_p\^{}d) + o(p), no exact constant); the Isabelle Archive of Formal Proofs {[}3, 4{]} (the archive lists 993 entries on 8 December 2026: \texttt{Chevalley\_Warning}, \texttt{Erdos\_Ginzburg\_Ziv}, three Cauchy--Davenport entries, no Kemnitz, no Davenport constant); \texttt{google-deepmind/\allowbreak formal-conjectures} at \texttt{b9c9557d} (no Kemnitz statement); LeanAPAP (\texttt{YaelDillies/\allowbreak LeanAPAP}) at \texttt{7ef26d9} (nothing). Rocq/Coq and HOL Light were not searched exhaustively; no development of these results is known to us there. A search cannot see a formalisation pushed after the date above, or one buried in a module whose name says nothing about zero sums. The queries, hit counts, dates and file locators behind each row of the table above are recorded in the deposit's \texttt{SCOUT.md}.
+
+To our knowledge this is the first formal proof of Kemnitz's conjecture for general n, and of the general formulae for s and $\eta$ of rank-two groups --- a search finding, not a theorem. The cases n = 2\^{}a and n = 3 of the conjecture, and the Davenport constant of those groups, had been formalised before, in PaperLib. We claim no priority over the mathematics.
+
+\hypertarget{limits}{%
+\section{Limits}\label{limits}}
+
+The kernel checks the statements and proofs in the tree; it does not check the prose, the bibliography, the attribution of the theorems to Reiher, Alon--Dubiner, Olson and van Emde Boas, or the claim in \S{}6 that a search found nothing. Those are the author's. The exhaustive search of \S{}5 is not formalised. Nothing here covers rank three or higher, the inverse problems, or the higher-dimensional bounds; and the Lean statements use integer pairs with divisibility conditions rather than the abstract group $\mathbb{Z}$ₙ $\oplus$ $\mathbb{Z}$ₘ, which is equivalent by the lift of a sequence to integer representatives but is not the group-theoretic form a reader of {[}7{]} may expect.
+
+\hypertarget{acknowledgements-and-use-of-ai}{%
+\section{Acknowledgements and use of AI}\label{acknowledgements-and-use-of-ai}}
+
+A large-language-model AI assistant was used to write the Lean proofs and the Python checking scripts, to run the prior-art searches, the numerical checks and the verification battery, and to draft this paper. The research idea, the choice of problem and the direction of the work were the author's, and the assistant worked under the author's direction throughout. The author reviewed the paper, checked each numbered statement against its informal counterpart by hand, and takes responsibility for all content. Every formalised statement is checked by the Lean kernel; where a numbered result has no Lean formalisation, the paper says so in its verification section.
+
+\hypertarget{references}{%
+\clearpage
+\section*{References}
+\small\label{references}}
+
+\begin{itemize}
+\tightlist
+\item
+  {[}1{]} N. Alon, M. Dubiner, \emph{Zero-sum sets of prescribed size}, in: Combinatorics, Paul Erdős is Eighty, Vol. 1, Bolyai Soc. Math. Stud., Budapest, 1993, 33--50.
+\item
+  {[}2{]} N. Alon, M. Dubiner, \emph{A lattice point problem and additive number theory}, Combinatorica 15 (1995) 301--309.
+\item
+  {[}3{]} A. F. Ramos, D. B. Hulak, R. J. G. B. de Queiroz, \emph{The Chevalley--Warning theorem}, Archive of Formal Proofs (July 2026).
+\item
+  {[}4{]} A. F. Ramos, D. B. Hulak, R. J. G. B. de Queiroz, \emph{Erdős--Ginzburg--Ziv}, Archive of Formal Proofs (May 2026).
+\item
+  {[}5{]} P. Erdős, A. Ginzburg, A. Ziv, \emph{Theorem in the additive number theory}, Bull. Res. Council Israel 10F (1961) 41--43.
+\item
+  {[}6{]} W. Gao, A. Geroldinger, \emph{Zero-sum problems in finite abelian groups: a survey}, Expo. Math. 24 (2006) 337--369.
+\item
+  {[}7{]} A. Geroldinger, F. Halter-Koch, \emph{Non-Unique Factorizations: Algebraic, Combinatorial and Analytic Theory}, Chapman \& Hall/CRC, 2006.
+\item
+  {[}8{]} D. J. Grynkiewicz, \emph{A generalization of the Chevalley--Warning and Ax--Katz theorems with a view towards combinatorial number theory}, arXiv:2208.12895 (2022).
+\item
+  {[}9{]} H. Harborth, \emph{Ein Extremalproblem für Gitterpunkte}, J. Reine Angew. Math. 262/263 (1973) 356--360.
+\item
+  {[}10{]} A. Kemnitz, \emph{On a lattice point problem}, Ars Combin. 16-B (1983) 151--160.
+\item
+  {[}11{]} Lean Pool: an AI-maintained archive of formalized mathematics, arXiv:2609.25199 (2026); \url{https://github.com/Vilin97/lean-pool}.
+\item
+  {[}12{]} L. de Moura, S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: CADE-28, LNCS 12699, Springer, 2021, 625--635.
+\item
+  {[}13{]} J. E. Olson, \emph{A combinatorial problem on finite Abelian groups, II}, J. Number Theory 1 (1969) 195--199.
+\item
+  {[}14{]} C. Reiher, \emph{On Kemnitz' conjecture concerning lattice-points in the plane}, Ramanujan J. 13 (2007) 333--337; arXiv:1603.06161.
+\item
+  {[}15{]} L. Rónyai, \emph{On a conjecture of Kemnitz}, Combinatorica 20 (2000) 569--573.
+\item
+  {[}16{]} S. Savchev, F. Chen, \emph{Kemnitz' conjecture revisited}, Discrete Math. 297 (2005) 196--201.
+\item
+  {[}17{]} P. van Emde Boas, \emph{A combinatorial problem on finite Abelian groups II}, Report ZW-1969-007, Mathematisch Centrum, Amsterdam, 1969.
+\item
+  {[}18{]} The mathlib Community, \emph{The Lean mathematical library}, in: CPP 2020, ACM, 2020, 367--381.
+\item
+  {[}19{]} D. Zakharov, \emph{Convex geometry and the Erdős--Ginzburg--Ziv problem}, arXiv:2002.09892 (2020).
+\item
+  {[}20{]} Google DeepMind, \emph{PaperLib: a library of formalised papers}, \url{https://github.com/google-deepmind/formal-papers}, commit \texttt{e40841e}.
+\end{itemize}
+
+\end{document}

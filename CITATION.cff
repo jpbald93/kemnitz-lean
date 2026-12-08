@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you cite this deposit, please cite the paper."
+title: "Kemnitz's conjecture in Lean 4: Reiher's theorem and the zero-sum constants of finite abelian groups of rank at most two"
+authors:
+  - family-names: Bald
+    given-names: Josh
+    orcid: "https://orcid.org/0009-0002-1317-6489"
+date-released: 2026-12-08
+repository-code: "https://github.com/jpbald93/kemnitz-lean"
+license: CC-BY-4.0
+type: software
+abstract: >-
+  The deposit of a Lean 4 formalisation of Kemnitz's conjecture following Reiher's proof, with
+  the matching lower bound, and of the exact values of the Davenport, η and Erdős–Ginzburg–Ziv
+  constants of finite abelian groups of rank at most two, with the paper in the series' house
+  format, the verification battery, four reviews and their triage, and the prior-art record.

@@ -1,0 +1,8 @@
+n=1 m=1: s=1 (formula 1), eta=1 (formula 1)
+n=1 m=2: s=3 (formula 3), eta=2 (formula 2)
+n=1 m=3: s=5 (formula 5), eta=3 (formula 3)
+n=1 m=4: s=7 (formula 7), eta=4 (formula 4)
+n=2 m=2: s=5 (formula 5), eta=4 (formula 4)
+n=2 m=4: s=9 (formula 9), eta=6 (formula 6)
+n=3 m=3: s=9 (formula 9), eta=7 (formula 7)
+n=2 m=6: s=13 (formula 13), eta=8 (formula 8)
