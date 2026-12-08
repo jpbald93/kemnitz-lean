@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-08 — DOI recorded (no code change)
+
+The paper is archived on Zenodo: DOI `10.5281/zenodo.24984961`, concept DOI
+`10.5281/zenodo.24984960`. The DOI is now in `PAPER.md`, the README, `CITATION.cff` and
+`VERIFICATION.md`, and the release asset `Paper-Kemnitz-deposit.zip` was refreshed to the same
+build; the PDF is unchanged.
+
 ## v1.0.0 — 8 December 2026
 
 First published version: the paper, the Lean development at the pin, the prior-art gate and

@@ -1,6 +1,6 @@
 # Kemnitz's conjecture in Lean 4: Reiher's theorem and the zero-sum constants of finite abelian groups of rank at most two
 
-*Final version, 2026-12-08. Build, gate, axiom audit, statement mutation, hypothesis ablation, non-vacuity and three-family review applied; the numbers come from Lean 4 with Mathlib at the pinned commit `1ccd71f89c`; published at <https://github.com/jpbald93/kemnitz-lean> on 8 December 2026; no Zenodo record has been minted.*
+*Final version, 2026-12-08. Build, gate, axiom audit, statement mutation, hypothesis ablation, non-vacuity and three-family review applied; the numbers come from Lean 4 with Mathlib at the pinned commit `1ccd71f89c`; published at <https://github.com/jpbald93/kemnitz-lean> on 8 December 2026, with DOI 10.5281/zenodo.24984961 (concept DOI 10.5281/zenodo.24984960).*
 
 ## Abstract
 

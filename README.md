@@ -56,5 +56,9 @@ is present verbatim, all anchors and Lean blocks resolve, and page 1 is the hous
 ## Publication
 
 This repository **is** the published deposit, tag `v1.0.0` (8 December 2026):
-https://github.com/jpbald93/kemnitz-lean. No Zenodo record has been minted — that remains the
-author's call.
+https://github.com/jpbald93/kemnitz-lean.
+
+The paper is archived on Zenodo at DOI **10.5281/zenodo.24984961** (concept DOI
+10.5281/zenodo.24984960), published 8 December 2026 under CC BY 4.0. That record carries the paper
+PDF (143 628 B, sha256 `85567948…0b77`, the same 10-page text as this copy); the deposit zip is
+here, on the release of tag `v1.0.0`.

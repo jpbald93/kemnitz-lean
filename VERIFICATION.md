@@ -68,7 +68,10 @@ Does **not** prove or check:
 ## The deposit, verified from its own unpack
 
 This pack is the published deposit: https://github.com/jpbald93/kemnitz-lean, tag `v1.0.0`
-(8 December 2026), with the paper and the deposit zip on the release. No Zenodo record.
+(8 December 2026), with the paper and the deposit zip on the release. The paper is archived on
+Zenodo at DOI `10.5281/zenodo.24984961` (concept DOI `10.5281/zenodo.24984960`). The Zenodo record
+carries the 143 628 B build (sha256 `85567948…0b77`) of the same 10-page text; the copy here is
+the later build `7b81076e…ffabc9`, whose bytes differ only by the PDF creation timestamp.
 
 Pack: 69 files plus `SHA256SUMS` (the nested `lean/SHA256SUMS`, the author's own list of the shipped sources, is itself hashed here). The zip's own sha256 is recorded next to it, in
 `Paper-Kemnitz-deposit.zip.sha256` (it cannot be recorded inside the pack it hashes). From a fresh `unzip` into an
